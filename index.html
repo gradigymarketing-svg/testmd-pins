@@ -366,12 +366,36 @@ $('viewDlg').addEventListener('click',function(e){if(e.target===this)this.close(
 
 /* create pin */
 var pending=null;
+function fmt(n){return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+function toDataURL(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(new Error('Could not read the image'))};r.readAsDataURL(blob)})}
+function toBlob(c,type,q){return new Promise(function(res){try{c.toBlob(function(b){res(b)},type,q)}catch(e){res(null)}})}
+/* Visually lossless compression, done in the browser before saving:
+   - full resolution kept (only shrunk if larger than 2400px on the long side)
+   - re-encoded as WebP at quality .92, which is visually indistinguishable
+   - the original file is kept untouched whenever it is already smaller (exactly lossless)
+   - GIFs are kept as-is so animation survives */
 function readImage(file){return new Promise(function(res,rej){
   if(!/^image\/(png|jpe?g|webp|gif)$/.test(file.type))return rej(new Error('Choose a PNG, JPG, WebP or GIF image'));
-  if(file.size>15*1024*1024)return rej(new Error('That image is over 15 MB'));
+  if(file.size>25*1024*1024)return rej(new Error('That image is over 25 MB'));
   var url=URL.createObjectURL(file),img=new Image();
-  img.onload=function(){var s=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res({src:c.toDataURL('image/jpeg',.82),w:c.width,h:c.height})};
+  img.onload=function(){
+    var MAX=2400,s=Math.min(1,MAX/Math.max(img.width,img.height));
+    var w=Math.max(1,Math.round(img.width*s)),h=Math.max(1,Math.round(img.height*s));
+    URL.revokeObjectURL(url);
+    function keepOriginal(note){return toDataURL(file).then(function(d){res({src:d,w:img.width,h:img.height,note:note})})}
+    if(file.type==='image/gif')return keepOriginal('GIF kept as-is ('+fmt(file.size)+') so animation is preserved.').catch(rej);
+    var c=document.createElement('canvas');c.width=w;c.height=h;
+    var ctx=c.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,w,h);
+    toBlob(c,'image/webp',.92).then(function(blob){
+      var ok=blob&&blob.type==='image/webp';
+      if(s===1&&(!ok||blob.size>=file.size))return keepOriginal('Already well compressed ('+fmt(file.size)+'); kept the original, no quality change.');
+      if(!ok)return keepOriginal('Kept the original ('+fmt(file.size)+').');
+      return toDataURL(blob).then(function(d){
+        var saved=Math.round((1-blob.size/file.size)*100);
+        res({src:d,w:w,h:h,note:'Compressed '+fmt(file.size)+' to '+fmt(blob.size)+(saved>0?' ('+saved+'% smaller)':'')+(s<1?', resized to '+w+'x'+h:', full resolution')+'. No visible quality loss.'});
+      });
+    }).catch(rej);
+  };
   img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('That file could not be read as an image'))};
   img.src=url;
 })}
@@ -384,7 +408,7 @@ $('create').addEventListener('click',openCreate);
 $('nClose').addEventListener('click',function(){$('newDlg').close()});
 $('pImg').addEventListener('change',function(){
   var f=this.files&&this.files[0];if(!f)return;say($('pMsg'),'');
-  readImage(f).then(function(r){pending=r;var pv=$('pPrev');pv.src=r.src;pv.style.display='block'}).catch(function(e){pending=null;$('pPrev').style.display='none';say($('pMsg'),e.message,'err')});
+  readImage(f).then(function(r){pending=r;var pv=$('pPrev');pv.src=r.src;pv.style.display='block';say($('pMsg'),r.note,'ok')}).catch(function(e){pending=null;$('pPrev').style.display='none';say($('pMsg'),e.message,'err')});
 });
 $('pinForm').addEventListener('submit',function(e){
   e.preventDefault();
