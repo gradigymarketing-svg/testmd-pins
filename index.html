@@ -20,6 +20,7 @@ button{cursor:pointer}
 .hide{display:none!important}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;border:1px solid var(--line);background:#fff;transition:transform .2s,box-shadow .2s}
 .btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px -12px rgba(20,17,15,.5)}
+.btn:disabled{opacity:.55;cursor:wait;transform:none;box-shadow:none}
 .btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
 .btn.acc{background:var(--acc);color:#fff;border-color:var(--acc)}
 .btn.danger{color:var(--bad)}
@@ -32,7 +33,8 @@ header{position:sticky;top:0;z-index:20;background:rgba(247,245,243,.88);backdro
 .search{flex:1;position:relative;min-width:0}
 .search input{width:100%;padding:11px 16px;border-radius:999px;border:1px solid var(--line);background:#fff}
 .nav{display:flex;gap:8px;align-items:center}
-@media(max-width:640px){.bar{flex-wrap:wrap}.logo{flex:1}.search{order:3;flex-basis:100%}}
+.who{font-size:13px;color:var(--mut);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:640px){.bar{flex-wrap:wrap}.logo{flex:1}.search{order:3;flex-basis:100%}.who{display:none}}
 .chips{max-width:1300px;margin:0 auto;padding:4px 18px 12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 .chip{padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:500;font-size:14px;white-space:nowrap}
 .chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -46,7 +48,7 @@ main{max-width:1300px;margin:0 auto;padding:18px 18px 70px}
 @media(min-width:1200px){.grid{column-count:5}}
 .pin{break-inside:avoid;margin:0 0 14px;position:relative;border-radius:var(--r);overflow:hidden;background:var(--card);border:1px solid var(--line)}
 .pin>button.open{display:block;width:100%;padding:0;border:0;background:none;text-align:left}
-.pin img{display:block;width:100%;height:auto}
+.pin img{display:block;width:100%;height:auto;background:#ece8e3}
 .pin .ov{position:absolute;inset:0 0 auto 0;padding:10px;display:flex;justify-content:flex-end;opacity:0;transition:opacity .2s;pointer-events:none;background:linear-gradient(rgba(20,17,15,.35),transparent 55%);height:70px}
 .pin .ov button{pointer-events:auto}
 .pin:hover .ov,.pin:focus-within .ov{opacity:1}
@@ -63,6 +65,7 @@ main{max-width:1300px;margin:0 auto;padding:18px 18px 70px}
 .bcard div.t{padding:12px 14px}
 .bcard b{display:block}
 dialog{border:0;border-radius:24px;padding:0;max-width:min(920px,94vw);width:100%;background:var(--bg);color:var(--ink)}
+dialog.narrow{max-width:min(440px,94vw)}
 dialog::backdrop{background:rgba(20,17,15,.55)}
 .dlg{display:grid;grid-template-columns:1.1fr 1fr}
 @media(max-width:720px){.dlg{grid-template-columns:1fr}}
@@ -71,15 +74,18 @@ dialog::backdrop{background:rgba(20,17,15,.55)}
 .dlg .tx{padding:24px;display:flex;flex-direction:column;gap:12px;max-height:80vh;overflow:auto}
 .dlg h2{font-size:28px;overflow-wrap:anywhere}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.tags a,.tags span{padding:3px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12.5px}
+.tags span{padding:3px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12.5px}
 .x{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1;z-index:2}
 form.f{padding:26px;display:grid;gap:4px;position:relative}
 label{display:block;font-size:13px;font-weight:600;margin:10px 0 5px}
-input[type=text],input[type=url],textarea,select{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fff}
+input[type=text],input[type=url],input[type=email],input[type=password],textarea,select{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fff}
 textarea{min-height:84px;resize:vertical}
 .preview{margin-top:8px;max-height:220px;border-radius:12px;display:none;max-width:100%}
 .msg{min-height:20px;font-size:14px;margin-top:8px}
 .msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+.swap{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:13px;padding:0;margin-top:10px;text-align:left}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:100;max-width:92vw;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.on{opacity:1}
 footer{max-width:1300px;margin:0 auto;padding:0 18px 40px;color:var(--mut);font-size:13px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
@@ -89,14 +95,14 @@ footer{max-width:1300px;margin:0 auto;padding:0 18px 40px;color:var(--mut);font-
   <div class="bar">
     <button class="logo" id="home" aria-label="Home"><i></i>Pinboard</button>
     <div class="search"><input id="q" type="search" placeholder="Search ideas" aria-label="Search pins" autocomplete="off"></div>
-    <nav class="nav"><button class="btn sm" id="navBoards">Boards</button><button class="btn dark sm" id="create">+ Create</button></nav>
+    <nav class="nav"><span class="who hide" id="who"></span><button class="btn sm" id="navBoards">Boards</button><button class="btn dark sm" id="create">+ Create</button><button class="btn sm" id="authBtn">Sign in</button></nav>
   </div>
   <div class="chips" id="chips" role="group" aria-label="Categories"></div>
 </header>
 
 <main>
   <div id="viewHome">
-    <div class="hello"><h1>Find ideas you <em>love</em></h1><p id="sub">Browse sample pins, or create your own and save them to boards.</p></div>
+    <div class="hello"><h1>Find ideas you <em>love</em></h1><p id="sub">Browse pins, or sign in to create your own and save them to boards.</p></div>
     <div class="grid" id="grid"></div>
     <div class="empty hide" id="none">No pins match your search.</div>
   </div>
@@ -117,7 +123,8 @@ footer{max-width:1300px;margin:0 auto;padding:0 18px 40px;color:var(--mut);font-
     <div class="empty hide" id="bNone">This board is empty. Save pins from the home page.</div>
   </div>
 </main>
-<footer>Sample pins are generated artwork. Pins and boards you create are saved only in this browser for now; sign-in and sharing arrive when the backend is connected.</footer>
+<footer>Sample pins are generated artwork and appear only until real pins are shared. Images are compressed in your browser without visible quality loss, and a small thumbnail is made for fast browsing.</footer>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <dialog id="viewDlg" aria-label="Pin">
   <button class="x" id="vClose" aria-label="Close">&times;</button>
@@ -125,15 +132,16 @@ footer{max-width:1300px;margin:0 auto;padding:0 18px 40px;color:var(--mut);font-
     <div class="im"><img id="vImg" alt=""></div>
     <div class="tx">
       <h2 id="vTitle"></h2>
+      <p id="vBy" class="hide" style="font-size:13px;color:var(--mut)"></p>
       <p id="vDesc" style="color:var(--mut)"></p>
       <p id="vLink" class="hide"></p>
       <div class="row tags" id="vTags"></div>
-      <div>
+      <div id="vSaveBox">
         <label for="vBoard">Save to board</label>
         <div class="row"><select id="vBoard" style="flex:1;min-width:140px"></select><button class="btn dark sm" id="vSave">Save</button></div>
         <input id="vNewName" class="hide" type="text" maxlength="40" placeholder="New board name" aria-label="New board name" style="margin-top:8px">
       </div>
-      <div class="row"><button class="btn sm" id="vLike">Like</button><button class="btn sm danger hide" id="vDel">Delete pin</button></div>
+      <div class="row"><button class="btn sm" id="vLike">Like</button><button class="btn sm" id="vReport">Report</button><button class="btn sm danger hide" id="vDel">Delete pin</button></div>
       <div class="msg" id="vMsg" role="status"></div>
     </div>
   </div>
@@ -156,32 +164,30 @@ footer{max-width:1300px;margin:0 auto;padding:0 18px 40px;color:var(--mut);font-
   </form>
 </dialog>
 
+<dialog id="authDlg" class="narrow" aria-label="Sign in">
+  <form class="f" id="authForm" novalidate>
+    <button class="x" type="button" id="aClose" aria-label="Close">&times;</button>
+    <h2 style="font-size:28px" id="aTitle">Welcome <em>back</em></h2>
+    <div id="aNameWrap" class="hide"><label for="aName">Username</label><input id="aName" type="text" maxlength="30" autocomplete="nickname"></div>
+    <label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email">
+    <label for="aPass">Password (8+ characters)</label><input id="aPass" type="password" minlength="8" autocomplete="current-password">
+    <div class="msg" id="aMsg" role="alert"></div>
+    <div class="row" style="margin-top:6px"><button class="btn dark" type="submit" id="aSubmit">Sign in</button><button class="btn hide" type="button" id="aOut">Sign out</button></div>
+    <button class="swap" type="button" id="aSwap">New here? Create an account</button>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
 'use strict';
+var SB_URL='https://oxfqbgrhvxexeckunzcf.supabase.co';
+var SB_KEY='sb_publishable_0f5O31bPSrqGbcTq0QuIrQ_QkiSmSVi'; /* publishable key: safe in the browser, access is limited by row level security */
+var BUCKET='pins';
 var CATS=['Design','Food','Travel','Home','Fashion','Tech','Art'];
 var $=function(id){return document.getElementById(id)};
-
-/* ---------- storage layer: IndexedDB with in-memory fallback.
-   Replace this object with Supabase calls when the backend is ready. ---------- */
-var Store=(function(){
-  var db=null,mem={};
-  function open(){return new Promise(function(res){
-    try{var r=indexedDB.open('pinboard',1);
-      r.onupgradeneeded=function(){r.result.createObjectStore('kv')};
-      r.onsuccess=function(){db=r.result;res()};r.onerror=function(){res()};r.onblocked=function(){res()};
-    }catch(e){res()}
-  })}
-  function get(k,def){return new Promise(function(res){
-    if(!db){res(k in mem?mem[k]:def);return}
-    try{var q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=function(){res(q.result===undefined?def:q.result)};q.onerror=function(){res(def)}}catch(e){res(def)}
-  })}
-  function set(k,v){mem[k]=v;return new Promise(function(res){
-    if(!db){res();return}
-    try{var tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=function(){res()};tx.onerror=function(){res()}}catch(e){res()}
-  })}
-  return {open:open,get:get,set:set};
-})();
+var sb=null;
+try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}
 
 /* ---------- generated sample art (no copyrighted images) ---------- */
 function rng(seed){var s=seed*9301+49297;return function(){s=(s*9301+49297)%233280;return s/233280}}
@@ -228,53 +234,147 @@ var SEED=[
 ['Layered neutrals outfit','Fashion','Texture instead of pattern.']
 ];
 var RATIOS=[1.25,.9,1.5,1.1,1.65,1,1.35,1.2,.85,1.45,1.05,1.6,.95,1.3,1.15,1.55,1,1.4,1.7,.9,1.25,1.1,1.5,1.05,1.35,1.2,.95,1.6];
-var SAMPLES=SEED.map(function(s,i){var a=art(i+3,RATIOS[i]);return {id:'s'+i,title:s[0],cat:s[1],desc:s[2],tags:[s[1].toLowerCase(),'sample'],link:'',src:a.src,w:a.w,h:a.h,sample:true}});
+var SAMPLES=SEED.map(function(s,i){var a=art(i+3,RATIOS[i]);return {id:'s'+i,title:s[0],cat:s[1],desc:s[2],tags:[s[1].toLowerCase(),'sample'],link:'',src:a.src,full:a.src,w:a.w,h:a.h,sample:true}});
 
 /* ---------- state ---------- */
-var S={user:[],boards:[],likes:[],cat:'All',q:'',view:'home',boardId:null,openId:null};
-function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-function allPins(){return S.user.concat(SAMPLES)}
-function byId(id){return allPins().filter(function(p){return p.id===id})[0]}
-function persist(){return Promise.all([Store.set('user',S.user),Store.set('boards',S.boards),Store.set('likes',S.likes)])}
-function defaultBoard(){var b=S.boards[0];if(!b){b={id:uid('b'),name:'Saved',pins:[]};S.boards.push(b)}return b}
+var S={user:null,pins:[],extra:[],boards:[],likes:[],cat:'All',q:'',view:'home',boardId:null,openId:null,loadErr:''};
+var MIN_REAL=12; /* sample pins are hidden once the community has this many real pins */
+function allPins(){return S.pins.concat(S.extra)}
+function feedPins(){return S.pins.length>=MIN_REAL?S.pins:S.pins.concat(SAMPLES)}
+function byId(id){var a=allPins().concat(SAMPLES);for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
 function savedIn(id){return S.boards.filter(function(b){return b.pins.indexOf(id)>-1})}
+function isSample(id){return /^s\d+$/.test(id)}
 
 /* ---------- helpers ---------- */
 function el(tag,attrs,kids){var n=document.createElement(tag);Object.keys(attrs||{}).forEach(function(k){if(k==='text')n.textContent=attrs[k];else n.setAttribute(k,attrs[k])});(kids||[]).forEach(function(c){n.appendChild(c)});return n}
 function clear(n){while(n.firstChild)n.removeChild(n.firstChild)}
 function say(n,t,k){n.textContent=t||'';n.className='msg'+(k?' '+k:'')}
 function safeUrl(u){try{var x=new URL(u);return (x.protocol==='https:'||x.protocol==='http:')?x.href:''}catch(e){return ''}}
+var toastT=null;
+function toast(t){var n=$('toast');n.textContent=t;n.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){n.classList.remove('on')},2800)}
+function pubUrl(path){return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl}
+function errText(e){return (e&&e.message)?e.message:'Something went wrong. Try again.'}
+function mapPin(r,names){
+  return {id:r.id,title:r.title,cat:r.category,desc:r.description||'',tags:r.tags||[],link:r.link||'',src:pubUrl(r.thumb_path),full:pubUrl(r.image_path),
+    w:r.width,h:r.height,sample:false,owner:r.user_id,by:(names&&names[r.user_id])||'',paths:[r.image_path,r.thumb_path]};
+}
+
+/* ---------- data (Supabase) ---------- */
+function loadNames(rows){
+  var ids=[];rows.forEach(function(r){if(ids.indexOf(r.user_id)<0)ids.push(r.user_id)});
+  if(!ids.length)return Promise.resolve({});
+  return sb.from('profiles').select('id,username').in('id',ids).then(function(res){var m={};(res.data||[]).forEach(function(p){m[p.id]=p.username});return m});
+}
+function loadPins(){
+  if(!sb){S.loadErr='Could not reach the server, showing samples only.';return Promise.resolve()}
+  return sb.from('pins').select('*').order('created_at',{ascending:false}).limit(100).then(function(res){
+    if(res.error)throw res.error;
+    return loadNames(res.data).then(function(names){S.pins=res.data.map(function(r){return mapPin(r,names)});S.loadErr=''});
+  }).catch(function(){S.loadErr='Could not load shared pins right now, showing samples only.'});
+}
+function loadMine(){
+  if(!sb||!S.user){S.boards=[];S.likes=[];S.extra=[];return Promise.resolve()}
+  return Promise.all([
+    sb.from('boards').select('id,name,board_pins(pin_id)').order('created_at',{ascending:true}),
+    sb.from('likes').select('pin_id')
+  ]).then(function(r){
+    if(r[0].error)throw r[0].error;
+    S.boards=(r[0].data||[]).map(function(b){return {id:b.id,name:b.name,pins:(b.board_pins||[]).map(function(x){return x.pin_id})}});
+    S.likes=(r[1].data||[]).map(function(x){return x.pin_id});
+    var have={};S.pins.forEach(function(p){have[p.id]=1});
+    var miss=[];S.boards.forEach(function(b){b.pins.forEach(function(id){if(!have[id]&&miss.indexOf(id)<0)miss.push(id)})});
+    if(!miss.length){S.extra=[];return}
+    return sb.from('pins').select('*').in('id',miss).then(function(res){
+      var rows=res.data||[];return loadNames(rows).then(function(names){S.extra=rows.map(function(x){return mapPin(x,names)})});
+    });
+  }).catch(function(e){toast(errText(e))});
+}
+
+/* ---------- auth ---------- */
+var signup=false;
+function setMode(up){
+  signup=up;
+  $('aNameWrap').classList.toggle('hide',!up);
+  $('aTitle').innerHTML=up?'Create your <em>account</em>':'Welcome <em>back</em>';
+  $('aSubmit').textContent=up?'Create account':'Sign in';
+  $('aSwap').textContent=up?'Already have an account? Sign in':'New here? Create an account';
+  $('aPass').setAttribute('autocomplete',up?'new-password':'current-password');
+  say($('aMsg'),'');
+}
+function openAuth(note){
+  var d=$('authDlg');
+  var inn=!!S.user;
+  $('aOut').classList.toggle('hide',!inn);
+  $('aSubmit').classList.toggle('hide',inn);
+  $('aSwap').classList.toggle('hide',inn);
+  $('aEmail').classList.toggle('hide',inn);$('aPass').classList.toggle('hide',inn);
+  document.querySelector('label[for=aEmail]').classList.toggle('hide',inn);
+  document.querySelector('label[for=aPass]').classList.toggle('hide',inn);
+  if(inn){$('aNameWrap').classList.add('hide');$('aTitle').textContent='Signed in';say($('aMsg'),S.user.email||'');}
+  else{setMode(false);if(note)say($('aMsg'),note)}
+  if(!d.open)d.showModal();
+}
+function needAuth(note){if(S.user)return false;openAuth(note||'Sign in to do that.');return true}
+function syncAuthUi(){
+  var u=S.user;
+  $('authBtn').textContent=u?'Account':'Sign in';
+  var w=$('who');w.classList.toggle('hide',!u);w.textContent=u?(u.user_metadata&&u.user_metadata.username||u.email||''):'';
+}
+$('authBtn').addEventListener('click',function(){openAuth()});
+$('aClose').addEventListener('click',function(){$('authDlg').close()});
+$('authDlg').addEventListener('click',function(e){if(e.target===this)this.close()});
+$('aSwap').addEventListener('click',function(){setMode(!signup)});
+$('aOut').addEventListener('click',function(){
+  sb.auth.signOut().then(function(){$('authDlg').close();toast('Signed out')});
+});
+$('authForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(!sb)return say($('aMsg'),'The sign-in service could not load. Check your connection.','err');
+  var email=$('aEmail').value.trim(),pass=$('aPass').value,name=$('aName').value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(email))return say($('aMsg'),'Enter a valid email address','err');
+  if(pass.length<8)return say($('aMsg'),'Password must be at least 8 characters','err');
+  if(signup&&!name)return say($('aMsg'),'Choose a username','err');
+  var btn=$('aSubmit');btn.disabled=true;say($('aMsg'),'Please wait...');
+  var p=signup?sb.auth.signUp({email:email,password:pass,options:{data:{username:name.slice(0,30)}}}):sb.auth.signInWithPassword({email:email,password:pass});
+  p.then(function(res){
+    btn.disabled=false;
+    if(res.error)return say($('aMsg'),res.error.message,'err');
+    if(signup&&!res.data.session){say($('aMsg'),'Account created. Check your email to confirm it, then sign in.','ok');return}
+    $('aPass').value='';$('authDlg').close();toast(signup?'Welcome to Pinboard!':'Signed in');
+  }).catch(function(err){btn.disabled=false;say($('aMsg'),errText(err),'err')});
+});
 
 /* ---------- rendering ---------- */
 function pinCard(p){
   var wrap=el('article',{class:'pin'});
   var open=el('button',{class:'open',type:'button','aria-label':'Open pin: '+p.title});
-  var img=el('img',{src:p.src,alt:p.title,loading:'lazy',width:String(p.w),height:String(p.h)});
-  open.appendChild(img);
+  open.appendChild(el('img',{src:p.src,alt:p.title,loading:'lazy',decoding:'async',width:String(p.w),height:String(p.h)}));
   var m=el('div',{class:'meta'});
   var b=el('b',{text:p.title});if(p.sample)b.appendChild(el('span',{class:'tagS',text:'Sample'}));
-  m.appendChild(b);m.appendChild(el('span',{text:p.cat}));open.appendChild(m);
+  m.appendChild(b);m.appendChild(el('span',{text:p.by?(p.cat+' · by '+p.by):p.cat}));open.appendChild(m);
   open.addEventListener('click',function(){openPin(p.id)});
-  var ov=el('div',{class:'ov'});
-  var saved=savedIn(p.id).length>0;
-  var sv=el('button',{class:'btn sm '+(saved?'dark':'acc'),type:'button',text:saved?'Saved':'Save','aria-label':(saved?'Saved: ':'Save ')+p.title});
-  sv.addEventListener('click',function(e){e.stopPropagation();quickSave(p.id)});
-  ov.appendChild(sv);
-  wrap.appendChild(open);wrap.appendChild(ov);return wrap;
+  var wr=el('div',{class:'ov'});
+  if(!p.sample){
+    var saved=savedIn(p.id).length>0;
+    var sv=el('button',{class:'btn sm '+(saved?'dark':'acc'),type:'button',text:saved?'Saved':'Save','aria-label':(saved?'Saved: ':'Save ')+p.title});
+    sv.addEventListener('click',function(e){e.stopPropagation();quickSave(p.id)});
+    wr.appendChild(sv);
+  }
+  wrap.appendChild(open);wrap.appendChild(wr);return wrap;
 }
 function filtered(){
   var q=S.q.trim().toLowerCase();
-  return allPins().filter(function(p){
+  return feedPins().filter(function(p){
     if(S.cat!=='All'&&p.cat!==S.cat)return false;
     if(!q)return true;
-    return (p.title+' '+p.desc+' '+p.tags.join(' ')+' '+p.cat).toLowerCase().indexOf(q)>-1;
+    return (p.title+' '+p.desc+' '+p.tags.join(' ')+' '+p.cat+' '+(p.by||'')).toLowerCase().indexOf(q)>-1;
   });
 }
 function renderChips(){
   var c=$('chips');clear(c);
   ['All'].concat(CATS).forEach(function(n){
     var b=el('button',{class:'chip',type:'button',text:n,'aria-pressed':String(S.cat===n)});
-    b.addEventListener('click',function(){S.cat=n;S.view='home';show();});
+    b.addEventListener('click',function(){S.cat=n;S.view='home';show()});
     c.appendChild(b);
   });
 }
@@ -282,16 +382,21 @@ function renderHome(){
   var g=$('grid');clear(g);var list=filtered();
   list.forEach(function(p){g.appendChild(pinCard(p))});
   $('none').classList.toggle('hide',list.length>0);
-  $('sub').textContent=S.q?('Results for "'+S.q+'"'):'Browse sample pins, or create your own and save them to boards.';
+  $('sub').textContent=S.q?('Results for "'+S.q+'"'):(S.loadErr||(S.user?'Fresh ideas from everyone. Save the ones you love.':'Browse pins, or sign in to create your own and save them to boards.'));
 }
 function renderBoards(){
   var g=$('boards');clear(g);
+  $('newBoardForm').classList.toggle('hide',!S.user);
+  if(!S.user){
+    var e=el('div',{class:'empty'});e.appendChild(el('p',{text:'Sign in to create boards and save pins.'}));
+    var b=el('button',{class:'btn dark',type:'button',text:'Sign in',style:'margin-top:14px'});b.addEventListener('click',function(){openAuth()});e.appendChild(b);g.appendChild(e);return;
+  }
   if(!S.boards.length){g.appendChild(el('div',{class:'empty',text:'No boards yet. Create one above, or save a pin to start.'}));return}
   S.boards.forEach(function(b){
     var card=el('button',{class:'bcard',type:'button','aria-label':'Open board '+b.name});
     var cov=el('div',{class:'cov'});var first=b.pins.map(byId).filter(Boolean)[0];
     if(first)cov.appendChild(el('img',{src:first.src,alt:''}));else cov.textContent='Empty';
-    var t=el('div',{class:'t'});t.appendChild(el('b',{text:b.name}));t.appendChild(el('span',{class:'tg',text:b.pins.filter(byId).length+' pins',style:'color:var(--mut);font-size:13px'}));
+    var t=el('div',{class:'t'});t.appendChild(el('b',{text:b.name}));t.appendChild(el('span',{text:b.pins.filter(byId).length+' pins',style:'color:var(--mut);font-size:13px'}));
     card.appendChild(cov);card.appendChild(t);
     card.addEventListener('click',function(){S.boardId=b.id;S.view='board';show()});
     g.appendChild(card);
@@ -315,127 +420,210 @@ function show(){
 }
 function refresh(){renderChips();if(S.view==='home')renderHome();else if(S.view==='board')renderBoard();else renderBoards()}
 
-/* ---------- actions ---------- */
-function quickSave(id){
-  var b=defaultBoard();var i=b.pins.indexOf(id);
-  if(i>-1)b.pins.splice(i,1);else b.pins.unshift(id);
-  persist().then(refresh);
+/* ---------- boards and saving ---------- */
+function createBoard(name){
+  return sb.from('boards').insert({name:name.slice(0,40)}).select('id,name').single().then(function(res){
+    if(res.error){if(res.error.code==='23505')throw new Error('You already have a board with that name');throw res.error}
+    var b={id:res.data.id,name:res.data.name,pins:[]};S.boards.push(b);return b;
+  });
 }
+function addToBoard(b,pinId){
+  if(b.pins.indexOf(pinId)>-1)return Promise.resolve();
+  return sb.from('board_pins').insert({board_id:b.id,pin_id:pinId}).then(function(res){if(res.error)throw res.error;b.pins.unshift(pinId)});
+}
+function removeFromBoard(b,pinId){
+  return sb.from('board_pins').delete().eq('board_id',b.id).eq('pin_id',pinId).then(function(res){if(res.error)throw res.error;b.pins=b.pins.filter(function(x){return x!==pinId})});
+}
+function quickSave(id){
+  if(needAuth('Sign in to save pins to your boards.'))return;
+  if(isSample(id))return toast('Sample pins cannot be saved');
+  var mine=savedIn(id);
+  var job;
+  if(mine.length)job=removeFromBoard(mine[0],id).then(function(){toast('Removed from '+mine[0].name)});
+  else{
+    var b=S.boards[0];
+    job=(b?Promise.resolve(b):createBoard('Saved')).then(function(bb){return addToBoard(bb,id).then(function(){toast('Saved to '+bb.name)})});
+  }
+  job.then(refresh).catch(function(e){toast(errText(e))});
+}
+
+/* ---------- pin dialog ---------- */
 function openPin(id){
   var p=byId(id);if(!p)return;S.openId=id;
-  $('vImg').src=p.src;$('vImg').alt=p.title;$('vTitle').textContent=p.title;$('vDesc').textContent=p.desc||'';
+  $('vImg').src=p.full||p.src;$('vImg').alt=p.title;$('vTitle').textContent=p.title;$('vDesc').textContent=p.desc||'';
+  var by=$('vBy');by.classList.toggle('hide',!p.by);by.textContent=p.by?('Pinned by '+p.by):'';
   var lk=$('vLink');clear(lk);var u=safeUrl(p.link);
-  if(u){lk.classList.remove('hide');var a=el('a',{href:u,target:'_blank',rel:'noopener noreferrer',text:u.replace(/^https?:\/\//,'').slice(0,60)});lk.appendChild(a)}else lk.classList.add('hide');
+  if(u){lk.classList.remove('hide');lk.appendChild(el('a',{href:u,target:'_blank',rel:'noopener noreferrer nofollow',text:u.replace(/^https?:\/\//,'').slice(0,60)}))}else lk.classList.add('hide');
   var tg=$('vTags');clear(tg);p.tags.forEach(function(t){tg.appendChild(el('span',{text:'#'+t}))});
-  fillBoardSelect();$('vNewName').classList.add('hide');say($('vMsg'),'');
+  var real=!p.sample;
+  $('vSaveBox').classList.toggle('hide',!real);$('vLike').classList.toggle('hide',!real);$('vReport').classList.toggle('hide',!real);
+  $('vNewName').classList.add('hide');fillBoardSelect();say($('vMsg'),p.sample?'Sample artwork. Real pins from members appear here as people share them.':'');
   $('vLike').textContent=S.likes.indexOf(id)>-1?'Liked':'Like';
-  $('vDel').classList.toggle('hide',!!p.sample);
+  $('vDel').classList.toggle('hide',!(S.user&&p.owner===S.user.id));
   var d=$('viewDlg');if(!d.open)d.showModal();
 }
 function fillBoardSelect(){
   var s=$('vBoard');clear(s);
-  if(!S.boards.length)defaultBoard();
   S.boards.forEach(function(b){s.appendChild(el('option',{value:b.id,text:b.name}))});
   s.appendChild(el('option',{value:'__new',text:'+ New board...'}));
+  if(!S.boards.length){s.value='__new';$('vNewName').classList.remove('hide')}
 }
 $('vSave').addEventListener('click',function(){
-  var v=$('vBoard').value,b;
+  if(needAuth('Sign in to save pins to your boards.'))return;
+  var v=$('vBoard').value,btn=this;btn.disabled=true;
+  var job;
   if(v==='__new'){
     var name=$('vNewName').value.trim();
-    if(!name)return say($('vMsg'),'Enter a name for the new board','err');
-    b={id:uid('b'),name:name.slice(0,40),pins:[]};S.boards.push(b);$('vNewName').value='';
-  }else b=S.boards.filter(function(x){return x.id===v})[0];
-  if(!b)return;
-  if(b.pins.indexOf(S.openId)===-1)b.pins.unshift(S.openId);
-  persist().then(function(){fillBoardSelect();$('vBoard').value=b.id;say($('vMsg'),'Saved to '+b.name,'ok');refresh()});
+    if(!name){btn.disabled=false;return say($('vMsg'),'Enter a name for the new board','err')}
+    job=createBoard(name);
+  }else job=Promise.resolve(S.boards.filter(function(x){return x.id===v})[0]);
+  job.then(function(b){
+    if(!b)return;
+    return addToBoard(b,S.openId).then(function(){$('vNewName').value='';fillBoardSelect();$('vBoard').value=b.id;say($('vMsg'),'Saved to '+b.name,'ok');refresh()});
+  }).catch(function(e){say($('vMsg'),errText(e),'err')}).then(function(){btn.disabled=false});
 });
 $('vBoard').addEventListener('change',function(){$('vNewName').classList.toggle('hide',this.value!=='__new')});
 $('vLike').addEventListener('click',function(){
-  var i=S.likes.indexOf(S.openId);if(i>-1)S.likes.splice(i,1);else S.likes.push(S.openId);
-  $('vLike').textContent=i>-1?'Like':'Liked';persist();
+  if(needAuth('Sign in to like pins.'))return;
+  var id=S.openId,liked=S.likes.indexOf(id)>-1,btn=$('vLike');
+  var q=liked?sb.from('likes').delete().eq('pin_id',id).eq('user_id',S.user.id):sb.from('likes').insert({pin_id:id});
+  q.then(function(res){
+    if(res.error)throw res.error;
+    if(liked)S.likes=S.likes.filter(function(x){return x!==id});else S.likes.push(id);
+    btn.textContent=liked?'Like':'Liked';
+  }).catch(function(e){say($('vMsg'),errText(e),'err')});
+});
+$('vReport').addEventListener('click',function(){
+  if(needAuth('Sign in to report a pin.'))return;
+  var reason=(prompt('Why are you reporting this pin? (optional)')||'').slice(0,200);
+  sb.from('reports').insert({pin_id:S.openId,reason:reason}).then(function(res){
+    if(res.error&&res.error.code!=='23505')return say($('vMsg'),errText(res.error),'err');
+    say($('vMsg'),'Thanks, we will review this pin.','ok');
+  });
 });
 $('vDel').addEventListener('click',function(){
-  if(!confirm('Delete this pin?'))return;
-  var id=S.openId;S.user=S.user.filter(function(p){return p.id!==id});
-  S.boards.forEach(function(b){b.pins=b.pins.filter(function(x){return x!==id})});
-  S.likes=S.likes.filter(function(x){return x!==id});
-  persist().then(function(){$('viewDlg').close();refresh()});
+  var p=byId(S.openId);if(!p||!S.user||p.owner!==S.user.id)return;
+  if(!confirm('Delete this pin for everyone?'))return;
+  sb.from('pins').delete().eq('id',p.id).then(function(res){
+    if(res.error)throw res.error;
+    var paths=p.paths.filter(function(x,i,a){return a.indexOf(x)===i});
+    return sb.storage.from(BUCKET).remove(paths);
+  }).then(function(){
+    S.pins=S.pins.filter(function(x){return x.id!==p.id});S.boards.forEach(function(b){b.pins=b.pins.filter(function(x){return x!==p.id})});
+    $('viewDlg').close();refresh();toast('Pin deleted');
+  }).catch(function(e){say($('vMsg'),errText(e),'err')});
 });
 $('vClose').addEventListener('click',function(){$('viewDlg').close()});
 $('viewDlg').addEventListener('click',function(e){if(e.target===this)this.close()});
 
-/* create pin */
+/* ---------- create pin: compression + thumbnail ---------- */
 var pending=null;
 function fmt(n){return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
-function toDataURL(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(new Error('Could not read the image'))};r.readAsDataURL(blob)})}
 function toBlob(c,type,q){return new Promise(function(res){try{c.toBlob(function(b){res(b)},type,q)}catch(e){res(null)}})}
-/* Visually lossless compression, done in the browser before saving:
-   - full resolution kept (only shrunk if larger than 2400px on the long side)
-   - re-encoded as WebP at quality .92, which is visually indistinguishable
-   - the original file is kept untouched whenever it is already smaller (exactly lossless)
-   - GIFs are kept as-is so animation survives */
-function readImage(file){return new Promise(function(res,rej){
+function draw(img,scale){
+  var c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
+  var x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);return c;
+}
+/* Visually lossless: full resolution up to 2400px, WebP quality .92. The original is kept
+   untouched when it is already smaller. GIFs are kept as-is so animation survives.
+   A 600px WebP thumbnail is also made so the feed loads fast. */
+var MAXSIZE=5.5*1024*1024;
+function processImage(file){return new Promise(function(res,rej){
   if(!/^image\/(png|jpe?g|webp|gif)$/.test(file.type))return rej(new Error('Choose a PNG, JPG, WebP or GIF image'));
   if(file.size>25*1024*1024)return rej(new Error('That image is over 25 MB'));
   var url=URL.createObjectURL(file),img=new Image();
-  img.onload=function(){
-    var MAX=2400,s=Math.min(1,MAX/Math.max(img.width,img.height));
-    var w=Math.max(1,Math.round(img.width*s)),h=Math.max(1,Math.round(img.height*s));
-    URL.revokeObjectURL(url);
-    function keepOriginal(note){return toDataURL(file).then(function(d){res({src:d,w:img.width,h:img.height,note:note})})}
-    if(file.type==='image/gif')return keepOriginal('GIF kept as-is ('+fmt(file.size)+') so animation is preserved.').catch(rej);
-    var c=document.createElement('canvas');c.width=w;c.height=h;
-    var ctx=c.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,w,h);
-    toBlob(c,'image/webp',.92).then(function(blob){
-      var ok=blob&&blob.type==='image/webp';
-      if(s===1&&(!ok||blob.size>=file.size))return keepOriginal('Already well compressed ('+fmt(file.size)+'); kept the original, no quality change.');
-      if(!ok)return keepOriginal('Kept the original ('+fmt(file.size)+').');
-      return toDataURL(blob).then(function(d){
-        var saved=Math.round((1-blob.size/file.size)*100);
-        res({src:d,w:w,h:h,note:'Compressed '+fmt(file.size)+' to '+fmt(blob.size)+(saved>0?' ('+saved+'% smaller)':'')+(s<1?', resized to '+w+'x'+h:', full resolution')+'. No visible quality loss.'});
-      });
-    }).catch(rej);
-  };
   img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('That file could not be read as an image'))};
+  img.onload=function(){
+    URL.revokeObjectURL(url);
+    var long=Math.max(img.width,img.height),s=Math.min(1,2400/long);
+    function thumb(full,w,h,note,ext){
+      var ts=Math.min(1,600/long);
+      if(ts>=1&&file.type!=='image/gif')return res({full:full,thumb:full,w:w,h:h,note:note,ext:ext});
+      toBlob(draw(img,ts),'image/webp',.85).then(function(t){
+        if(!t||t.type!=='image/webp')return res({full:full,thumb:full,w:w,h:h,note:note,ext:ext});
+        res({full:full,thumb:t,w:w,h:h,note:note,ext:ext});
+      });
+    }
+    function extOf(t){return t==='image/webp'?'webp':t==='image/png'?'png':t==='image/gif'?'gif':'jpg'}
+    if(file.type==='image/gif'){
+      if(file.size>MAXSIZE)return rej(new Error('That GIF is over 5.5 MB. Choose a smaller one.'));
+      return thumb(file,img.width,img.height,'GIF kept as-is ('+fmt(file.size)+') so animation is preserved.','gif');
+    }
+    function attempt(scale,q){
+      toBlob(draw(img,scale),'image/webp',q).then(function(blob){
+        var ok=blob&&blob.type==='image/webp';
+        if(scale===s&&(!ok||blob.size>=file.size)&&file.size<=MAXSIZE)
+          return thumb(file,img.width,img.height,'Already well compressed ('+fmt(file.size)+'); kept the original, no quality change.',extOf(file.type));
+        if(!ok)return rej(new Error('Your browser could not process this image'));
+        if(blob.size>MAXSIZE&&scale>.3)return attempt(scale*.8,.9);
+        if(blob.size>MAXSIZE)return rej(new Error('That image is too large to upload'));
+        var w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
+        var saved=Math.round((1-blob.size/file.size)*100);
+        thumb(blob,w,h,'Compressed '+fmt(file.size)+' to '+fmt(blob.size)+(saved>0?' ('+saved+'% smaller)':'')+(scale<1?', resized to '+w+'x'+h:', full resolution')+'. No visible quality loss.','webp');
+      });
+    }
+    attempt(s,.92);
+  };
   img.src=url;
 })}
 function openCreate(){
-  $('pinForm').reset();pending=null;$('pPrev').style.display='none';say($('pMsg'),'');
+  if(needAuth('Sign in to create pins.'))return;
+  $('pinForm').reset();pending=null;$('pPrev').style.display='none';say($('pMsg'),'');$('pSubmit').disabled=false;
   var c=$('pCat');clear(c);CATS.forEach(function(n){c.appendChild(el('option',{value:n,text:n}))});
   $('newDlg').showModal();
 }
 $('create').addEventListener('click',openCreate);
 $('nClose').addEventListener('click',function(){$('newDlg').close()});
 $('pImg').addEventListener('change',function(){
-  var f=this.files&&this.files[0];if(!f)return;say($('pMsg'),'');
-  readImage(f).then(function(r){pending=r;var pv=$('pPrev');pv.src=r.src;pv.style.display='block';say($('pMsg'),r.note,'ok')}).catch(function(e){pending=null;$('pPrev').style.display='none';say($('pMsg'),e.message,'err')});
+  var f=this.files&&this.files[0];if(!f)return;say($('pMsg'),'Processing image...');
+  processImage(f).then(function(r){
+    pending=r;var pv=$('pPrev');pv.src=URL.createObjectURL(r.full);pv.style.display='block';say($('pMsg'),r.note,'ok');
+  }).catch(function(e){pending=null;$('pPrev').style.display='none';say($('pMsg'),e.message,'err')});
 });
+function uid(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():('x'+Date.now().toString(36)+Math.random().toString(36).slice(2,10))}
 $('pinForm').addEventListener('submit',function(e){
   e.preventDefault();
+  if(needAuth('Sign in to create pins.'))return;
   var title=$('pTitle').value.trim();
   if(!pending)return say($('pMsg'),'Choose an image first','err');
   if(!title)return say($('pMsg'),'Add a title','err');
   var link=$('pLink').value.trim(),u='';
   if(link){u=safeUrl(link);if(!u)return say($('pMsg'),'Link must start with http:// or https://','err')}
   var tags=$('pTags').value.split(',').map(function(t){return t.trim().toLowerCase().replace(/[^a-z0-9 -]/g,'')}).filter(Boolean).slice(0,6);
-  var p={id:uid('u'),title:title.slice(0,80),cat:$('pCat').value,desc:$('pDesc').value.trim().slice(0,400),tags:tags,link:u,src:pending.src,w:pending.w,h:pending.h,sample:false};
-  S.user.unshift(p);
-  persist().then(function(){$('newDlg').close();S.view='home';S.cat='All';S.q='';$('q').value='';show()});
+  var btn=$('pSubmit');btn.disabled=true;say($('pMsg'),'Uploading...');
+  var id=uid(),base=S.user.id+'/'+id,imgPath=base+'.'+pending.ext,thumbPath=pending.thumb===pending.full?imgPath:base+'_t.webp';
+  var store=sb.storage.from(BUCKET),opt=function(b){return {contentType:b.type,cacheControl:'31536000',upsert:false}};
+  var uploaded=[];
+  store.upload(imgPath,pending.full,opt(pending.full)).then(function(r){
+    if(r.error)throw r.error;uploaded.push(imgPath);
+    if(thumbPath===imgPath)return;
+    return store.upload(thumbPath,pending.thumb,opt(pending.thumb)).then(function(t){if(t.error)throw t.error;uploaded.push(thumbPath)});
+  }).then(function(){
+    return sb.from('pins').insert({title:title.slice(0,80),description:$('pDesc').value.trim().slice(0,400),category:$('pCat').value,tags:tags,link:u,image_path:imgPath,thumb_path:thumbPath,width:pending.w,height:pending.h}).select('*').single();
+  }).then(function(r){
+    if(r.error)throw r.error;
+    var names={};names[S.user.id]=(S.user.user_metadata&&S.user.user_metadata.username)||'';
+    S.pins.unshift(mapPin(r.data,names));
+    $('newDlg').close();S.view='home';S.cat='All';S.q='';$('q').value='';show();toast('Pin published');
+  }).catch(function(err){
+    if(uploaded.length)store.remove(uploaded);
+    btn.disabled=false;say($('pMsg'),errText(err),'err');
+  });
 });
 $('newDlg').addEventListener('click',function(e){if(e.target===this)this.close()});
 
-/* boards */
+/* ---------- boards page and navigation ---------- */
 $('newBoardForm').addEventListener('submit',function(e){
-  e.preventDefault();var n=$('newBoard').value.trim();
+  e.preventDefault();if(needAuth())return;var n=$('newBoard').value.trim();
   if(!n)return say($('bMsg'),'Enter a board name','err');
-  if(S.boards.some(function(b){return b.name.toLowerCase()===n.toLowerCase()}))return say($('bMsg'),'You already have that board','err');
-  S.boards.push({id:uid('b'),name:n.slice(0,40),pins:[]});$('newBoard').value='';say($('bMsg'),'');
-  persist().then(renderBoards);
+  createBoard(n).then(function(){$('newBoard').value='';say($('bMsg'),'');renderBoards()}).catch(function(err){say($('bMsg'),errText(err),'err')});
 });
 $('bDel').addEventListener('click',function(){
   if(!confirm('Delete this board? Pins stay available.'))return;
-  S.boards=S.boards.filter(function(b){return b.id!==S.boardId});
-  persist().then(function(){S.view='boards';show()});
+  sb.from('boards').delete().eq('id',S.boardId).then(function(res){
+    if(res.error)throw res.error;
+    S.boards=S.boards.filter(function(b){return b.id!==S.boardId});S.view='boards';show();
+  }).catch(function(e){toast(errText(e))});
 });
 $('bBack').addEventListener('click',function(){S.view='boards';show()});
 $('navBoards').addEventListener('click',function(){S.view='boards';show()});
@@ -443,9 +631,17 @@ $('home').addEventListener('click',function(){S.view='home';S.cat='All';S.q='';$
 var t=null;
 $('q').addEventListener('input',function(){clearTimeout(t);var v=this.value;t=setTimeout(function(){S.q=v;S.view='home';show()},180)});
 
-Store.open().then(function(){
-  return Promise.all([Store.get('user',[]),Store.get('boards',[]),Store.get('likes',[])]);
-}).then(function(r){S.user=r[0]||[];S.boards=r[1]||[];S.likes=r[2]||[];show()});
+/* ---------- start ---------- */
+show();
+loadPins().then(function(){refresh()});
+if(sb){
+  sb.auth.onAuthStateChange(function(ev,session){
+    var prev=S.user&&S.user.id;S.user=session?session.user:null;syncAuthUi();
+    if((S.user&&S.user.id)===prev&&ev!=='SIGNED_OUT')return;
+    /* defer: calling supabase inside this callback can deadlock */
+    setTimeout(function(){loadMine().then(function(){if(!S.user&&S.view==='board'){S.view='boards'}refresh()})},0);
+  });
+}
 })();
 </script>
 </body>
